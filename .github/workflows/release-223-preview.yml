@@ -1,0 +1,38 @@
+name: Geeklog 2.2.3 documentation previews
+on:
+  push:
+    branches: [docs/geeklog-2.2.3]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Geeklog-Core/geeklog
+          ref: 81f7032e98083fe5dd4ea6a95911f3112e1499f9
+          path: core-source
+          sparse-checkout: |
+            public_html/docs
+            public_html/admin/plugins/recaptcha/docs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-docs.txt
+      - run: python tools/build_release_223.py core-source
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geeklog-2.2.3-online-preview
+          path: dist/release-2.2.3/geeklog-2.2.3-online-preview.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geeklog-2.2.3-embedded-preview
+          path: |
+            dist/release-2.2.3/geeklog-2.2.3-embedded-preview.zip
+            dist/release-2.2.3/manifest.json
+            dist/release-2.2.3/SHA256SUMS
+          if-no-files-found: error
