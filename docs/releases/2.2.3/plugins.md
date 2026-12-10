@@ -17,3 +17,9 @@ Do not infer compatibility of independently distributed plugins from the Core re
 ## RC1 review
 
 Reconcile plugin versions, configuration keys/defaults, contextual anchors, autotags, permissions, API signatures and schema against the exact RC1 source. Preserve historical help until replacement is validated.
+
+## XML Sitemap and reCAPTCHA migration
+
+XML Sitemap 2.0.4 removes the obsolete ping_google configuration and old xmlsitemap.pings timestamps. Do not confuse this with IndexNow. Review the remaining URL submission settings for the target release.
+
+reCAPTCHA 1.2.4 preserves existing configuration during legacy migration and supplies fallback defaults for missing fields. Verify site and secret keys privately, as well as the intended protection settings, after upgrading. Never expose keys in documentation examples.
