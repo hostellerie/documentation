@@ -19,3 +19,9 @@ After the upgrade, verify database version, login, articles, media, active plugi
 ## New installation
 
 Follow the bundled installer, keep private system files outside the public web root, and grant only the necessary filesystem and database permissions. Replace default credentials and verify visitor and administrator access. Exact wizard fields and runtime requirements will be reviewed for RC1.
+
+## Installer and database versions
+
+The candidate installer declares legacy minimum checks of PHP 5.6.4, MySQL 4.1.3 and PostgreSQL 9.1.7. These are not safe deployment recommendations or a validated runtime matrix. The code version is 2.2.3b2 while the target schema is 2.2.3. The MySQL and PostgreSQL migrations add an index on the likes table's created column if a suitable index does not already exist.
+
+The upgrade maps legacy CKEditor/FCKeditor selections to TinyMCE. It does not establish that every existing editor preference is reset. Review custom RSS output paths after migration.
