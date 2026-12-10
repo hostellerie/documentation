@@ -29,6 +29,10 @@ The online homepage provides a five-step beginner journey. Individual guides inc
 
 The embedded `public_html/docs/english/config.html` and bundled plugin help are still the **unmodified legacy 2.2.2 documents**. The online Geeklog 2.2.2 configuration reference preserves 387 help identifiers and 449 unique historical anchors and transcribes all 387 historical documented default values. It includes source-checked selected tables, examples and 66 targeted semantic reviews; full editorial parity of the other explanations, tables and links is still incomplete. This online reference may be published with version-scoped warnings, but must not replace the historical embedded `config.html`.
 
+## Geeklog 2.2.3 release previews
+
+The [versioned candidate guides](docs/releases/2.2.3/README.md) are maintained once for online and embedded output. Run `python tools/build_release_223.py /path/to/pinned/core` after installing `requirements-docs.txt`, or use the branch preview workflow. The online ZIP is an additive release supplement, not yet integrated into the canonical website navigation/search. The embedded ZIP preserves candidate Core and reCAPTCHA help bytes and adds `public_html/docs/english/release-2.2.3/`. It is not an approved release overlay; contextual links and runtime acceptance remain pending. The existing 2.2.2 pipeline is unchanged.
+
 ## Build and validation
 
 See [the 2.2.2 release-candidate delivery checklist](planning/DELIVERY-222.md) and [staging test results](planning/INSTALL-STAGING-VALIDATION.md). The Actions workflow `.github/workflows/dual-preview.yml` builds both artifacts and checks provenance, anchors, expected archive paths, local resources and website search/navigation.
