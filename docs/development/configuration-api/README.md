@@ -31,7 +31,7 @@ When changing Core configuration, verify where each setting is defined for both 
 
 ## Plugin-specific settings
 
-The historic Wiki distinguishes Core configuration from plugin configuration. A plugin should not register all of its settings as Core values by default. Inspect the configuration conventions of a bundled plugin shipped with the **same target release**, and preserve its separate namespace or group.
+Keep Core configuration separate from plugin configuration. A plugin should not register all of its settings as Core values by default. Inspect the configuration conventions of a bundled plugin shipped with the **same target release**, and preserve its separate namespace or group.
 
 ## Safe development and migration process
 
