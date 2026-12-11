@@ -85,3 +85,12 @@ For a failed login or a 403 response, collect a sanitized timestamp and error me
 The tagged 2.2.2 user and group administration handlers use `SEC_createToken()` and `SEC_checkToken()` to protect sensitive form actions. Keep these checks when extending the interface.
 
 Never expose user passwords, password-reset tokens, two-factor authentication secrets or personal details in support requests.
+
+
+## Geeklog 2.2.3 Beta 2 — profile visibility
+
+Under Configuration → Users and Submissions → Login Settings, profile_visibility offers Public (0), Registered Users (1), and Owner and Administrators (2). Existing login requirements take precedence. Option 2 permits the owner and administrators with user.edit; ordinary signed-in users are denied. Upgrades add this setting only if missing.
+
+Test anonymous, registered, owner and authorized administrator sessions through both username and numeric user ID profile URLs. This setting protects profile rendering, not every endpoint exposing user data.
+
+Source-reviewed for candidate 81f7032. Final RC1 acceptance remains pending.
