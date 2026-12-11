@@ -18,3 +18,7 @@ Static comparison of literal `$c->add` keys in plugin install_defaults.php (excl
 Static Pages exception: `langurl_staticpages` is an internal hidden setting; it does not require ordinary administrator contextual help. No additional visible setting gap was detected by this heuristic. Historical XML Sitemap ping_google is intentionally retained as a deprecated anchor in the generated English overlay, not an active setting. Japanese files remain unchanged.
 
 Next: verify exact composite field coverage, documented defaults and runtime help URLs on RC1. No runtime test performed.
+
+## Default declaration differential
+
+Compared complete install_defaults.php text between v2.2.2 and candidate 81f7032 for all seven bundled plugins. Six files are identical (Calendar, Links, Polls, Spam-X, Static Pages, reCAPTCHA). XML Sitemap removes only the ping_google configuration declaration; legacy ping_bing default is retained for historical migrations. Remaining changes in that file are comments and formatting. The literal declaration inventory including structural keys is 217 → 216 (32/30/37/19/44/25→24/30 respectively). No other default declaration change detected. This does not certify runtime values, external configuration sources or migration behavior. Existing historical help text remains subject to editorial review. The generated deprecated ping_google anchor is intentional.
