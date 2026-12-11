@@ -153,3 +153,12 @@ The original installer guide includes examples from older PHP and MySQL versions
 ### Support information to collect
 
 Record the exact Geeklog release, PHP/database version, web server, first error message, relevant log entries, and the stage where the failure occurred. Redact passwords, tokens, secrets and private user data before sharing diagnostic output.
+
+
+## Geeklog 2.2.3 Beta 2 — installation and upgrade
+
+Use a staging copy and a verified full distribution or an explicitly applicable differential package. Upgrades from 2.2.2 and Beta 1 require the native installer. The experimental updater format 1 does not remove retired files. Back up database and files together, rehearse restoration, and record the source version and runtime. The installer migrates legacy CKEditor/FCKeditor settings to TinyMCE and removes known retired files; investigate unknown remaining files rather than deleting custom resources. Verify media, plugin versions, database schema (2.2.3), RSS paths, login and logs after upgrading.
+
+Candidate PHP syntax checks cover 5.6 and 8.1–8.5, not comprehensive runtime support. Installer minimum checks are legacy gates, not safe deployment recommendations. Final runtime requirements await RC1 review.
+
+Source-reviewed for candidate 81f7032. Final RC1 acceptance remains pending.
