@@ -33,6 +33,7 @@ jobs:
           name: geeklog-2.2.3-embedded-preview
           path: |
             dist/release-2.2.3/geeklog-2.2.3-embedded-preview.zip
+            dist/release-2.2.3/configuration-delta-audit.json
             dist/release-2.2.3/manifest.json
             dist/release-2.2.3/SHA256SUMS
           if-no-files-found: error
