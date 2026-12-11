@@ -100,6 +100,93 @@ def revise_english_help(embedded):
         changed[path.relative_to(embedded).as_posix()] = {"before": hashlib.sha256(raw).hexdigest(), "after": digest(path), "added_anchors": sorted(required)}
     return changed
 
+def integrate_canonical(web, embedded):
+    """Build the established canonical routes alongside the release supplement."""
+    import build_dual_preview as dual
+    import build_modern_pilot as modern
+    import build_site_search as search
+    from html.parser import HTMLParser
+    # The supplemental pages retain identical bytes in both outputs.
+    supplement = web / "release-2.2.3"
+    render(supplement)
+    (web / "style.css").write_text(dual.CSS, encoding="utf-8")
+    for file, (title, md) in dual.PAGES.items():
+        body = markdown.markdown(md.read_text(encoding="utf-8"), extensions=["tables", "fenced_code", "toc"]) if md else '<h1>Geeklog documentation</h1><p>2.2.3 Beta 2 preview. Historical guides retain their individual version scope.</p><p><a href="release-2.2.3/index.html">Release changes</a></p>'
+        if md:
+            body = re.sub(r'href="modern/([^"]+)/index[.]html"', lambda m: 'href="../' + ('user-guide' if m.group(1) == 'user-guide/overview' else 'administration/troubleshooting' if m.group(1) == 'administration/troubleshooting-faq' else m.group(1)) + '/"', body)
+            for old in ("installation", "configuration", "administration"):
+                body = body.replace('href="' + old + '.html"', 'href="../' + old + '/"')
+        prefix = "../" if md else ""
+        nav = '<a href="' + prefix + 'index.html">Documentation home</a> · <a href="' + prefix + 'release-2.2.3/index.html">2.2.3 changes</a>'
+        dest = web / dual.ONLINE_PATHS[file]
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text('<!doctype html><html lang="en"><meta charset="utf-8"><title>' + escape(title) + '</title><link rel="stylesheet" href="' + prefix + 'style.css"><body><nav>' + nav + '</nav><main>' + body + '</main><footer>Versioned preview — see each guide for scope</footer></body></html>', encoding="utf-8")
+    assert modern.write_site(web, online=True) == 22
+    english = embedded / "public_html/docs/english"
+    modern_root = english / "modern"
+    assert modern.write_site(modern_root) == 23
+    assert modern.check_links(modern_root) == 24
+    # Mirror complete canonical web edition inside a new directory, not over legacy help.
+    # Directory links require an HTTP server; use explicit index.html offline.
+    entries = []
+    for relative, title in search.SOURCES.items():
+        page = web / relative / "index.html"
+        parser = search.ExtractText()
+        parser.feed(page.read_text(encoding="utf-8"))
+        entries.append({"url": relative + "index.html", "title": title, "text": re.sub(r"\s+", " ", " ".join(parser.content)).strip()})
+    for src, target in PAGES.items():
+        rel = "release-2.2.3/" + target + ".html"
+        parser = search.ExtractText()
+        parser.feed((web / rel).read_text(encoding="utf-8"))
+        entries.append({"url": rel, "title": "2.2.3 — " + target, "text": re.sub(r"\s+", " ", " ".join(parser.content)).strip()})
+    assert len(entries) == 31 and len({e["url"] for e in entries}) == 31
+    (web / "search-index.json").write_text(json.dumps(entries, ensure_ascii=False, indent=2), encoding="utf-8")
+    (web / "search.js").write_text(search.SEARCH_JS, encoding="utf-8")
+    home = web / "index.html"
+    html = home.read_text(encoding="utf-8")
+    catalogue = '<section id="docs-catalogue"><h2>All guides</h2><ul>' + ''.join('<li><a href="' + e["url"] + '">' + escape(e["title"]) + '</a></li>' for e in entries) + '</ul></section>'
+    markup = '<label for="docs-search">Search documentation</label><input id="docs-search" type="search"><div id="docs-results" hidden aria-live="polite"></div><script defer src="search.js"></script>' + catalogue
+    assert html.count("</main>") == 1
+    home.write_text(html.replace("</main>", markup + "</main>"), encoding="utf-8")
+    # Check every generated page/link, including fragments, not historic external URLs.
+    for page in web.rglob("*.html"):
+        parsed = Links()
+        parsed.feed(page.read_text(encoding="utf-8"))
+        for ref in parsed.links:
+            u = urlsplit(ref)
+            if u.scheme or u.netloc: continue
+            dest = (page.parent / unquote(u.path)).resolve() if u.path else page.resolve()
+            if dest.is_dir(): dest /= "index.html"
+            assert dest.is_relative_to(web.resolve()) and dest.is_file(), (page, ref)
+            if u.fragment:
+                target = Links()
+                target.feed(dest.read_text(encoding="utf-8"))
+                assert unquote(u.fragment) in target.ids, (page, ref)
+    offline = english / "reference-2.2.3"
+    shutil.copytree(web, offline)
+    # Make directory-style URLs usable when opening the offline edition directly.
+    for page in offline.rglob("*.html"):
+        def explicit(match):
+            href = match[1]
+            u = urlsplit(href)
+            if u.scheme or u.netloc or not u.path: return match[0]
+            target = (page.parent / unquote(u.path)).resolve()
+            if target.is_dir():
+                path = u.path.rstrip("/") + "/index.html"
+                return 'href="' + path + ('?' + u.query if u.query else '') + ('#' + u.fragment if u.fragment else '') + '"'
+            return match[0]
+        page.write_text(re.sub(r'href="([^"]+)"', explicit, page.read_text(encoding="utf-8")), encoding="utf-8")
+    # Preserve every historical contextual identifier in the rendered reference.
+    old, new = Links(), Links()
+    old.feed((english / "config.html").read_text(encoding="utf-8"))
+    new.feed((web / "configuration/index.html").read_text(encoding="utf-8"))
+    required = {x for x in old.ids if x.startswith("desc_")}
+    assert len(required) == 388 and required <= new.ids
+    assert "desc_profile_visibility" in new.ids
+    assert all((offline / e["url"]).is_file() for e in entries)
+    print("PASS: 31 indexed guides, 388 contextual identifiers in canonical reference; historical scope retained")
+    return supplement
+
 def main():
     core = Path(sys.argv[1]).resolve()
     assert git(core, "rev-parse", "HEAD") == BASELINE
@@ -108,7 +195,7 @@ def main():
     assert not out.exists(), "Remove previous preview directory explicitly"
     out.mkdir(parents=True)
     web = out / "online"
-    render(web)
+    web.mkdir()
     embedded = out / "embedded"
     paths = ["public_html/docs", "public_html/admin/plugins/recaptcha/docs"]
     original = {}
@@ -121,12 +208,13 @@ def main():
                 original[p.relative_to(core).as_posix()] = digest(p)
     render(embedded / "public_html/docs/english/release-2.2.3")
     revised = revise_english_help(embedded)
+    supplement = integrate_canonical(web, embedded)
     for rel, sha in original.items():
         if rel in revised:
             assert revised[rel]['before'] == sha and revised[rel]['after'] == digest(embedded / rel), rel
         else:
             assert digest(embedded / rel) == sha, rel
-    assert {p.relative_to(web).as_posix(): digest(p) for p in web.rglob("*") if p.is_file()} == {p.name: digest(p) for p in (embedded / "public_html/docs/english/release-2.2.3").iterdir() if p.is_file()}
+    assert {p.relative_to(supplement).as_posix(): digest(p) for p in supplement.rglob("*") if p.is_file()} == {p.name: digest(p) for p in (embedded / "public_html/docs/english/release-2.2.3").iterdir() if p.is_file()}
     manifest = {"core_sha": BASELINE, "documentation_sha": git(ROOT, "rev-parse", "HEAD"), "status": "beta2-preview-not-release-approved", "preserved_core_help": {rel: sha for rel, sha in original.items() if rel not in revised}, "reviewed_english_help": revised, "files": {p.relative_to(embedded).as_posix(): digest(p) for p in sorted(embedded.rglob("*")) if p.is_file()}}
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     for name, directory in [("online", web), ("embedded", embedded)]:
