@@ -96,3 +96,10 @@ Do not rely solely on a backup-success message. A backup is useful only when it 
 6. Only after the trial succeeds, plan a controlled production recovery with rollback options.
 
 This guide does **not** claim that the 2.2.2 administration screen offers a complete one-click site restore. Database export and full-site recovery are distinct tasks.
+
+
+## Geeklog 2.2.3 Beta 2 — backup corrections
+
+The candidate fixes TIMESTAMP quoting and the 10,000-row backup truncation. Validate the backup by restoring it into an isolated database; compare counts for large tables as well as representative content and timestamps. Do not use ZIP size or a successful export message as proof of completeness. Record the database engine, source version and backup checksum. Restore matching database and files together when rolling back.
+
+Source-reviewed for candidate 81f7032. Final RC1 acceptance remains pending.
