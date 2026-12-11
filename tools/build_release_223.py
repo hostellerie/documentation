@@ -60,7 +60,8 @@ def revise_english_help(embedded):
     config = root / "config.html"
     sitemap = root / "xmlsitemap.html"
     changed = {}
-    for path in (config, sitemap):
+    staticpages = root / "staticpages.html"
+    for path in (config, sitemap, staticpages):
         raw = path.read_bytes()
         original = raw.decode("utf-8")
         newline = "\r\n" if "\r\n" in original else "\n"
@@ -89,16 +90,20 @@ def revise_english_help(embedded):
             row = '<tr><td valign="top"><a id="desc_profile_visibility" name="desc_profile_visibility">profile_visibility</a></td>' + newline + '    <td valign="top">0 (Public)</td>' + newline + '    <td valign="top">0: Public, 1: Registered Users, 2: Owner and Administrators with user.edit. Existing login requirements take precedence. Upgrades add this setting only when absent. This protects the profile rendering path, not all user data.</td></tr>' + newline
             assert text.count(marker) == 1
             text = text.replace(marker, row + marker)
-        else:
+        elif path == sitemap:
             marker = '<tr>\n  <td><a name="desc_indexnow">'
             marker = marker.replace("\n", newline)
             row = '<tr><td><a id="desc_ping_google" name="desc_ping_google">ping_google (removed)</a></td><td>Not applicable</td><td>Removed in XML Sitemap 2.0.4. Google sitemap ping is no longer supported. Existing sitemap URLs remain separate from IndexNow URL submission.</td></tr>' + newline
             assert text.count(marker) == 1
             text = text.replace(marker, row + marker)
+        else:
+            marker = '</tr>' + newline + '<td><a name="desc_enable_eval_php_save">'
+            assert text.count(marker) == 1, 'Expected malformed Static Pages help row'
+            text = text.replace(marker, '</tr>' + newline + '<tr>' + newline + '<td><a name="desc_enable_eval_php_save">')
         before, after = Links(), Links()
         before.feed(original)
         after.feed(text)
-        required = {"desc_profile_visibility"} if path == config else {"desc_ping_google"}
+        required = {"desc_profile_visibility"} if path == config else ({"desc_ping_google"} if path == sitemap else set())
         assert after.ids == before.ids | required
         path.write_bytes(text.encode("utf-8"))
         changed[path.relative_to(embedded).as_posix()] = {"before": hashlib.sha256(raw).hexdigest(), "after": digest(path), "added_anchors": sorted(required)}
