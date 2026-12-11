@@ -66,6 +66,10 @@ def revise_english_help(embedded):
         newline = "\r\n" if "\r\n" in original else "\n"
         text = original
         if path == config:
+            old_logo = 'Logo image filename and absolute path.'
+            assert text.count(old_logo) == 1
+            text = text.replace(old_logo, 'Logo image filename and path relative to the public HTML directory.')
+            text = text.replace('X plans to retire OAuth 1.0a on January 31, 2027.', 'Verify current X developer requirements before relying on this legacy integration.')
             for key, old, new in (
                 ("advanced_editor", "false", "true"),
                 ("trackback_enabled", "true", "false"),
