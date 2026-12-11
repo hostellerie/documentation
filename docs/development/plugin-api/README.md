@@ -99,3 +99,12 @@ Confirm plugin behavior with a running installation, including both permitted an
 ## Document the plugin alongside its source
 
 For a maintainable plugin, keep an English README or documentation section that describes its compatibility target, installation/upgrade procedure, configuration, permissions, user workflows, known limitations and recovery method. Refer to the [security and permissions guide](../../development/security-and-permissions/index.html) and the [configuration API guide](../../development/configuration-api/index.html) rather than duplicating unverified PHP examples.
+
+
+## Geeklog 2.2.3 Beta 2 compatibility
+
+The plugin class explicitly declares supports_paging (false), numsubmissions (0) and admingroup (empty string). This is not a new plugin callback contract. Continue using the documented plugin hooks and test legacy plugins against the actual Core version.
+
+Static Pages navigation now uses permission-filtered published non-template targets. Do not expose inaccessible page URLs or titles through plugin navigation. The XML Sitemap plugin's old sendPing mechanism is removed; IndexNow is a separate mechanism and must not disclose private content.
+
+These notes are source-reviewed for candidate 81f7032; runtime validation and full API parity remain pending.
