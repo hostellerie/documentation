@@ -260,6 +260,81 @@ def audit_release_defaults(out, embedded):
     (out / "configuration-delta-audit.json").write_text(json.dumps({"scope": "388 documented defaults: seven candidate changes and 381 historical transcriptions; not runtime parity", "items": records, "historical": historical}, indent=2) + "\n", encoding="utf-8")
     print("PASS: 388 documented defaults agree with release reference (7 changed, 381 historical)")
 
+def remove_retired_wiki_links(web, embedded, original, revised):
+    """Replace known legacy destinations and disable unmapped links, preserving anchors."""
+    import posixpath
+    from html import unescape
+    routes = {
+        "": "",
+        "plugin_development": "development/plugin-development/",
+        "plugin_developers_handbook": "reference/plugin-api/",
+        "submitting_patches": "development/contributing/",
+        "getting_started": "installation/",
+        "themes_and_xhtml": "development/templates/",
+        "theme_developers_guide": "development/theme-development/",
+        "caching_template_library": "development/caching-template-library/",
+        "static_pages_plugin": "plugins/static-pages/",
+        "using_the_webservices": "reference/webservices/",
+        "xmlsitemap_plugin": "plugins/bundled-plugins/",
+    }
+    reference = embedded / "public_html/docs/english/reference-2.2.3"
+    pattern = re.compile(r'\s+href\s*=\s*(["\'])(.*?)\1', re.I | re.S)
+    report = []
+    for root in (web, embedded):
+        for path in sorted(root.rglob("*.html")):
+            raw = path.read_bytes()
+            # Older translations can use legacy encodings. Work on ASCII href
+            # attributes only, using a reversible byte-to-character mapping.
+            source = raw.decode("latin-1")
+            before = Links()
+            before.feed(source)
+            changes = []
+            def replace(match):
+                url = unescape(match[2])
+                u = urlsplit("https:" + url if url.startswith("//") else url)
+                host = (u.hostname or "").lower()
+                if host != "wiki.geeklog.net" and not (host in ("geeklog.net", "www.geeklog.net") and u.path.lower().startswith("/wiki")):
+                    return match[0]
+                topic = unquote(u.path).strip("/")
+                topic = re.sub(r"^(?:wiki/)?index\.php/?", "", topic, flags=re.I)
+                topic = topic.strip("/").lower()
+                # Old anchors are not presumed equivalent to modern headings.
+                route = routes.get(topic) if not u.fragment else None
+                if route is not None:
+                    base = web if root == web else reference
+                    dest = base / route / "index.html"
+                    assert dest.is_file(), dest
+                    target = posixpath.relpath(dest, path.parent)
+                    changes.append({"old": url, "new": target})
+                    return ' href="' + target + '"'
+                # Keep the original label and all id/name attributes.
+                changes.append({"old": url, "new": None})
+                return ""
+            result = pattern.sub(replace, source)
+            if not changes:
+                continue
+            after = Links()
+            after.feed(result)
+            assert before.ids == after.ids, path
+            path.write_bytes(result.encode("latin-1"))
+            rel = path.relative_to(root).as_posix()
+            report.append({"edition": "online" if root == web else "embedded", "path": rel, "links": changes})
+            if root == embedded and rel in original:
+                entry = revised.setdefault(rel, {"before": original[rel], "added_anchors": []})
+                entry["after"] = digest(path)
+                entry["retired_wiki_links"] = len(changes)
+    # Test actual rendered HTML links, not historical citations in prose.
+    for root in (web, embedded):
+        for path in root.rglob("*.html"):
+            parser = Links()
+            parser.feed(path.read_bytes().decode("latin-1"))
+            for link in parser.links:
+                u = urlsplit("https:" + link if link.startswith("//") else link)
+                host = (u.hostname or "").lower()
+                assert host != "wiki.geeklog.net", (path, link)
+                assert not (host in ("geeklog.net", "www.geeklog.net") and u.path.lower().startswith("/wiki")), (path, link)
+    return report
+
 def main():
     core = Path(sys.argv[1]).resolve()
     assert git(core, "rev-parse", "HEAD") == BASELINE
@@ -283,13 +358,17 @@ def main():
     revised = revise_english_help(embedded)
     supplement = integrate_canonical(web, embedded)
     audit_release_defaults(out, embedded)
+    wiki_report = remove_retired_wiki_links(web, embedded, original, revised)
+    (out / "retired-wiki-link-audit.json").write_text(json.dumps(wiki_report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print("PASS: zero retired Wiki links in generated HTML")
     for rel, sha in original.items():
         if rel in revised:
             assert revised[rel]['before'] == sha and revised[rel]['after'] == digest(embedded / rel), rel
         else:
             assert digest(embedded / rel) == sha, rel
-    assert {p.relative_to(supplement).as_posix(): digest(p) for p in supplement.rglob("*") if p.is_file()} == {p.name: digest(p) for p in (embedded / "public_html/docs/english/release-2.2.3").iterdir() if p.is_file()}
-    manifest = {"core_sha": BASELINE, "documentation_sha": git(ROOT, "rev-parse", "HEAD"), "status": "beta2-preview-not-release-approved", "preserved_core_help": {rel: sha for rel, sha in original.items() if rel not in revised}, "reviewed_english_help": revised, "files": {p.relative_to(embedded).as_posix(): digest(p) for p in sorted(embedded.rglob("*")) if p.is_file()}}
+    # Link-only rewrites can differ between editions because relative paths differ.
+    assert {p.name for p in supplement.iterdir() if p.is_file()} == {p.name for p in (embedded / "public_html/docs/english/release-2.2.3").iterdir() if p.is_file()}
+    manifest = {"core_sha": BASELINE, "documentation_sha": git(ROOT, "rev-parse", "HEAD"), "status": "beta2-preview-not-release-approved", "preserved_core_help": {rel: sha for rel, sha in original.items() if rel not in revised}, "reviewed_english_help": revised, "retired_wiki_link_audit": wiki_report, "files": {p.relative_to(embedded).as_posix(): digest(p) for p in sorted(embedded.rglob("*")) if p.is_file()}}
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     for name, directory in [("online", web), ("embedded", embedded)]:
         archive = out / ("geeklog-2.2.3-" + name + "-preview.zip")
@@ -302,7 +381,7 @@ def main():
             for rel in z.namelist():
                 assert hashlib.sha256(z.read(rel)).hexdigest() == digest(directory / rel)
     (out / "SHA256SUMS").write_text("".join(digest(p) + "  " + p.name + "\n" for p in sorted(out.glob("*.zip"))), encoding="utf-8")
-    print("PASS: generated links, identical supplements, reviewed English anchors, all other legacy bytes preserved, ZIP contents; runtime not tested")
+    print("PASS: generated links, supplement inventories, reviewed anchors, all other legacy bytes preserved, ZIP contents; runtime not tested")
 
 if __name__ == "__main__":
     main()
