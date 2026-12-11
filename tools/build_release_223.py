@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build additive 2.2.3 release previews; preserve pinned Core help except reviewed English rows."""
+"""Build additive 2.2.3 release previews; preserve pinned Core help except reviewed English rows and obsolete links."""
 from pathlib import Path
 from html import escape
 from html.parser import HTMLParser
@@ -368,6 +368,50 @@ def remove_retired_wiki_links(web, embedded, original, revised):
                 assert not (host in ("geeklog.net", "www.geeklog.net") and u.path.lower().startswith("/wiki")), (path, link)
     return report
 
+def repair_legacy_release_links(embedded, original, revised):
+    """Repair only confirmed stale links in the two historical change logs."""
+    relinks = {
+        "#changes1.7.2": "#changes172",
+        "config.html#login": "config.html#users_login",
+        "config.html#submission": "config.html#users_submission",
+        "config.html#image": "config.html#images",
+        "config.html#menu_elements": "config.html#desc_menu_elements",
+        "config.html#links": "links.html",
+    }
+    href = re.compile(r"""(\bhref\s*=\s*)(["'])(.*?)\2""", re.I)
+    for language in ("english", "japanese"):
+        rel = f"public_html/docs/{language}/changes.html"
+        path = embedded / rel
+        source = path.read_bytes().decode("latin-1")
+        repairs = 0
+
+        def replace(match):
+            nonlocal repairs
+            target = relinks.get(match[3])
+            if target is None:
+                return match[0]
+            relfile, _, fragment = target.partition("#")
+            dest = path.parent / relfile if relfile else path
+            assert dest.is_file(), target
+            if fragment:
+                parser = Links()
+                parser.feed(dest.read_bytes().decode("latin-1"))
+                assert fragment in parser.ids, target
+            repairs += 1
+            return match[1] + match[2] + target + match[2]
+
+        updated = href.sub(replace, source)
+        if repairs:
+            before, after = Links(), Links()
+            before.feed(source)
+            after.feed(updated)
+            assert before.ids == after.ids, path
+            path.write_bytes(updated.encode("latin-1"))
+            entry = revised.setdefault(rel, {"before": original[rel], "added_anchors": []})
+            entry.update(after=digest(path), legacy_fragment_links=repairs)
+        print(f"Checked legacy release links ({language}): {repairs} repaired")
+
+
 def main():
     core = Path(sys.argv[1]).resolve()
     assert git(core, "rev-parse", "HEAD") == BASELINE
@@ -392,6 +436,7 @@ def main():
     supplement = integrate_canonical(web, embedded)
     audit_release_defaults(out, embedded)
     wiki_report = remove_retired_wiki_links(web, embedded, original, revised)
+    repair_legacy_release_links(embedded, original, revised)
     (out / "retired-wiki-link-audit.json").write_text(json.dumps(wiki_report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("PASS: zero retired Wiki links in generated HTML")
     for rel, sha in original.items():

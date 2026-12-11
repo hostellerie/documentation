@@ -28,4 +28,4 @@ Trackback, pingback and ping are disabled on new installations. Existing site co
 The obsolete Google sitemap ping option was removed in XML Sitemap 2.0.4. IndexNow is a separate submission mechanism. See [Plugins](plugins.html).
 
 ## Verification
-Check actual settings after new installation and upgrade. The embedded preview corrects English contextual help for these changes while keeping other legacy files unchanged, including Japanese. Full configuration parity and runtime help navigation remain release gates.
+Check actual settings after new installation and upgrade. The embedded preview corrects English contextual help for these changes while preserving Japanese translations and existing anchors. Some obsolete links are repaired in the embedded files. Full configuration parity and runtime help navigation remain release gates.

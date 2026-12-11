@@ -8,4 +8,4 @@
 - [Administration and updates](administration.html)
 - [Plugins and development](plugins.html)
 
-The final supported runtime matrix, configuration reference and contextual help require RC1 review. The embedded preview preserves candidate legacy help except for explicitly reviewed English corrections; Japanese files remain unchanged.
+The final supported runtime matrix, configuration reference and contextual help require RC1 review. The embedded preview preserves candidate legacy help except for reviewed English corrections and targeted repairs to obsolete links. Japanese translations and existing anchors are preserved.
