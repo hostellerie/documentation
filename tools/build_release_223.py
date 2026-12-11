@@ -368,7 +368,7 @@ def main():
             assert digest(embedded / rel) == sha, rel
     # Link-only rewrites can differ between editions because relative paths differ.
     assert {p.name for p in supplement.iterdir() if p.is_file()} == {p.name for p in (embedded / "public_html/docs/english/release-2.2.3").iterdir() if p.is_file()}
-    manifest = {"core_sha": BASELINE, "documentation_sha": git(ROOT, "rev-parse", "HEAD"), "status": "beta2-preview-not-release-approved", "preserved_core_help": {rel: sha for rel, sha in original.items() if rel not in revised}, "reviewed_english_help": revised, "retired_wiki_link_audit": wiki_report, "files": {p.relative_to(embedded).as_posix(): digest(p) for p in sorted(embedded.rglob("*")) if p.is_file()}}
+    manifest = {"core_sha": BASELINE, "documentation_sha": git(ROOT, "rev-parse", "HEAD"), "status": "beta2-preview-not-release-approved", "preserved_core_help": {rel: sha for rel, sha in original.items() if rel not in revised}, "reviewed_english_help": {rel: item for rel, item in revised.items() if "/english/" in rel}, "reviewed_non_english_link_only": {rel: item for rel, item in revised.items() if "/english/" not in rel}, "retired_wiki_link_audit": wiki_report, "files": {p.relative_to(embedded).as_posix(): digest(p) for p in sorted(embedded.rglob("*")) if p.is_file()}}
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     for name, directory in [("online", web), ("embedded", embedded)]:
         archive = out / ("geeklog-2.2.3-" + name + "-preview.zip")
