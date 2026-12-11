@@ -179,3 +179,12 @@ Before opening Geeklog, make sure the introduction makes sense on its own: theme
 4. Inspect publish/expire dates, topic membership and owner/group/member/anonymous permissions.
 5. Review any spam or rate-limit feedback. Do not disable security checks just to make the test succeed.
 6. Recheck the public site in a logged-out session after an authorized change.
+
+
+## Geeklog 2.2.3 Beta 2 — editing and media
+
+TinyMCE replaces CKEditor. Fresh installations enable the advanced editor; review migrated preferences on existing sites. Classic editing remains available. Preview and save an article, then confirm the public URL and permissions in a separate visitor session.
+
+The native media library supports WebP. Users with story.edit or story.submit are restricted to the configured image library; Root, Filemanager Admin and filemanager.admin have administrative access. Browse-only mode prevents writes. Review size limits, extensions and excluded directories; never expose private files in public media storage.
+
+Source-reviewed for candidate 81f7032. Final RC1 acceptance remains pending.
