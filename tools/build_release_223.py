@@ -269,7 +269,7 @@ def remove_retired_wiki_links(web, embedded, original, revised):
         "plugin_development": "development/plugin-development/",
         "plugin_developers_handbook": "reference/plugin-api/",
         "submitting_patches": "development/contributing/",
-        "getting_started": "installation/",
+        "getting_started": "development/contributing/",
         "themes_and_xhtml": "development/templates/",
         "theme_developers_guide": "development/theme-development/",
         "caching_template_library": "development/caching-template-library/",
@@ -321,6 +321,7 @@ def remove_retired_wiki_links(web, embedded, original, revised):
                 result = re.sub(r'For more information on all the features of the Caching Template Library please see this\s*<a>Geeklog Wiki page</a>\.', 'See the Caching Template Library guide in the current documentation.', result, flags=re.I)
                 result = re.sub(r'To find out more please visit the Geeklog Wiki about\s*<a>Theme Specific Plugin Templates</a>\.', 'See the current Theme Development guide for plugin template overrides.', result, flags=re.I)
                 result = re.sub(r'\s+and in the\s*<a>Geeklog Wiki</a>', '', result, flags=re.I)
+                result = result.replace('Please see the article ', 'See the ').replace('guide guide', 'guide')
                 for old, new in (
                     ('Geeklog Documentation Wiki', 'Geeklog documentation'),
                     ('Documentation Wiki', 'documentation'),
