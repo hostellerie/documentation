@@ -311,6 +311,26 @@ def remove_retired_wiki_links(web, embedded, original, revised):
                 changes.append({"old": url, "new": None})
                 return ""
             result = pattern.sub(replace, source)
+            if root == embedded and path.parent == embedded / "public_html/docs/english":
+                # Retired references must not remain as instructions to consult a missing site.
+                result = re.sub(r'See our\s*<a>Wiki OAuth page</a>\s*for more information\.', 'Verify the current provider documentation and the authentication implementation for your installed Geeklog release.', result, flags=re.I)
+                result = re.sub(r'For more information on how multi-language content works with Geeklog please visit our\s*<a>Wiki</a>\.', 'Review the language and locale settings in this configuration reference.', result, flags=re.I)
+                result = re.sub(r'<p>Also see\s*<a>Multi-Language Support</a>\s*in the Geeklog Wiki\.</p>', '', result, flags=re.I)
+                result = re.sub(r'For more information on how this works you can also read\s*<a>Geeklog.s Multi-Lanaguage Wiki support page</a>\.', 'Review the language settings and test the page selection with the enabled site languages.', result, flags=re.I)
+                result = re.sub(r'For more information on how to do this and some examples please read the Geeklog Wiki about\s*<a>Staticpage Templates</a>\.', 'Review the Static Pages and template guides in the current documentation.', result, flags=re.I)
+                result = re.sub(r'For more information on all the features of the Caching Template Library please see this\s*<a>Geeklog Wiki page</a>\.', 'See the Caching Template Library guide in the current documentation.', result, flags=re.I)
+                result = re.sub(r'To find out more please visit the Geeklog Wiki about\s*<a>Theme Specific Plugin Templates</a>\.', 'See the current Theme Development guide for plugin template overrides.', result, flags=re.I)
+                result = re.sub(r'\s+and in the\s*<a>Geeklog Wiki</a>', '', result, flags=re.I)
+                for old, new in (
+                    ('Geeklog Documentation Wiki', 'Geeklog documentation'),
+                    ('Documentation Wiki', 'documentation'),
+                    ('ever-expanding', 'maintained'),
+                    ('entry on the Geeklog Wiki', 'guide'),
+                    ('our wiki article', 'the guide'),
+                    ('in the Geeklog Wiki.', 'in the current documentation.'),
+                    ('To find out more about this please visit the Geeklog Wiki', 'For more information see the'),
+                ):
+                    result = result.replace(old, new)
             if not changes:
                 continue
             after = Links()
