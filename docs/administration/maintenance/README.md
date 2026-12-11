@@ -51,3 +51,12 @@ For a repeatable first-response checklist, see the [online troubleshooting decis
 If a site fails after an upgrade, collect the **first meaningful error**, the actual software versions and relevant server logs. Verify the file layout, database connectivity, configuration paths and plugin compatibility before attempting additional upgrades.
 
 Avoid deleting production tables or granting broad filesystem permissions as generic fixes.
+
+
+## Geeklog 2.2.3 Beta 2 — experimental update status
+
+The Root-only Core updates status page requires explicit core_update_status=true and accepts GET only. It displays code, schema and PHP versions; it does not check or install updates in the browser. Stable and Preview tooling remains experimental. Laboratory transitions to simulated builds are not published releases. Format 1 adds or replaces files but cannot remove them. Do not enable unattended production updates; use the authorized native installer and a tested recovery procedure.
+
+Review custom RSS output paths after upgrades. Test outbound mail using authorized settings, without recording credentials in support logs.
+
+Source-reviewed for candidate 81f7032. Final RC1 acceptance remains pending.
