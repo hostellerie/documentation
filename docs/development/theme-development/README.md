@@ -36,3 +36,14 @@ Prefer consistent headers, navigation, readable cards, forms and block layouts i
 Test representative plugins, responsive layouts, upgrades and anonymous access; check for duplicate headers, missing assets and overlapping columns. Ensure that no template exposes private values or bypasses server authorization.
 
 **Historic Wiki leads:** `Theme_Developers_Guide` and `Caching_Template_Library`. Do not import old compatibility scripts blindly. A tagged-theme walk-through with verified file names remains to be produced.
+
+
+## Geeklog 2.2.3 Beta 2 compatibility
+
+Use the native Resource manager rather than duplicating library tags. jQuery UI is now 1.14.2; the retired uikit.datepicker resource is no longer registered. Review theme and plugin dependencies before upgrading.
+
+Resource::setCssFile($name, $file, $constant, $attributes, $priority, $type) accepts CSS integrity attributes in the candidate. Supported integrity syntax is a single sha256, sha384 or sha512 base64 digest, and crossorigin accepts anonymous. Use a digest matching the exact resource bytes; attribute validation does not establish that a remote resource is trustworthy. Load only resources required by the current page. Test header/footer placement, caching, and local/CDN configurations.
+
+The Core SiteLogo resolver prefers an existing configured public-relative image, then /images/logo.png, then theme/default assets. Use the existing site_logo template variable rather than assuming a particular theme logo filename. Verify display and structured-data consistency.
+
+These notes are source-reviewed for candidate 81f7032; runtime validation and full API parity remain pending.
