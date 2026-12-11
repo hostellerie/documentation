@@ -129,7 +129,7 @@ def integrate_canonical(web, embedded):
         nav = '<a href="' + prefix + 'index.html">Documentation home</a> · <a href="' + prefix + 'release-2.2.3/index.html">2.2.3 changes</a>'
         dest = web / dual.ONLINE_PATHS[file]
         dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_text('<!doctype html><html lang="en"><meta charset="utf-8"><title>' + escape(title) + '</title><link rel="stylesheet" href="' + prefix + 'style.css"><body><nav>' + nav + '</nav><main>' + body + '</main><footer>Versioned preview — see each guide for scope</footer></body></html>', encoding="utf-8")
+        dest.write_text('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escape(title) + '</title><link rel="stylesheet" href="' + prefix + 'style.css"><body><nav>' + nav + '</nav><main>' + body + '</main><footer>Versioned preview — see each guide for scope</footer></body></html>', encoding="utf-8")
     assert modern.write_site(web, online=True) == 22
     english = embedded / "public_html/docs/english"
     modern_root = english / "modern"
@@ -159,6 +159,7 @@ def integrate_canonical(web, embedded):
     home.write_text(html.replace("</main>", markup + "</main>"), encoding="utf-8")
     # Check every generated page/link, including fragments, not historic external URLs.
     for page in web.rglob("*.html"):
+        assert '<meta name="viewport"' in page.read_text(encoding="utf-8"), page
         parsed = Links()
         parsed.feed(page.read_text(encoding="utf-8"))
         for ref in parsed.links:
