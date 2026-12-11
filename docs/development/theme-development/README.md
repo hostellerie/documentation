@@ -35,7 +35,7 @@ Prefer consistent headers, navigation, readable cards, forms and block layouts i
 
 Test representative plugins, responsive layouts, upgrades and anonymous access; check for duplicate headers, missing assets and overlapping columns. Ensure that no template exposes private values or bypasses server authorization.
 
-**Historic Wiki leads:** `Theme_Developers_Guide` and `Caching_Template_Library`. Do not import old compatibility scripts blindly. A tagged-theme walk-through with verified file names remains to be produced.
+**Related guides:** [Themes and templates](../templates/index.html) and [Caching Template Library](../caching-template-library/index.html). Do not import old compatibility scripts blindly. A tagged-theme walk-through with verified file names remains to be produced.
 
 
 ## Geeklog 2.2.3 Beta 2 compatibility
