@@ -70,3 +70,12 @@ A useful review sequence is: inspect the tagged `config.class.php` method, find 
 7. Restore the staging state after the test. Record failures and any migration/rollback limits.
 
 **Example scope note:** a `$c->add(...)` registration may describe a setting, but it does not guarantee that an upgrade script automatically introduces it on all existing sites. Treat clean-install behavior and upgrade behavior as independent acceptance tests.
+
+
+## Geeklog 2.2.3 Beta 2
+
+Core escapes values redisplayed after configuration validation errors using htmlspecialchars with ENT_QUOTES and the site charset. Plugin-specific forms must still apply appropriate output-context escaping, server-side validation, permissions and CSRF checks. Do not treat failed input as trusted or store it before validation.
+
+Core adds profile_visibility only when absent during upgrade. Preserve administrator choices during plugin migrations; distinguish defaults from existing values.
+
+These notes are source-reviewed for candidate 81f7032; runtime validation and full API parity remain pending.
