@@ -6,7 +6,7 @@
 
 | Topic | Source path at candidate | Required documentation |
 |---|---|---|
-| Profile visibility #1255 | docs/profile-visibility.md; public_html/admin/install/config-install.php; classes/Upgrade.php | New profile_visibility default 0; 1 registered; 2 owner/admin with user.edit. Existing login gates apply; upgrade adds only if absent. Not a global privacy policy. Add missing desc_profile_visibility in English and Japanese contextual help (translation review). |
+| Profile visibility #1255 | docs/profile-visibility.md; public_html/admin/install/config-install.php; classes/Upgrade.php | New profile_visibility default 0; 1 registered; 2 owner/admin with user.edit. Existing login gates apply; upgrade adds only if absent. Not a global privacy policy. Add missing desc_profile_visibility in English contextual help. Preserve Japanese pending #1338. |
 | Editor | config-install.php; classes/Upgrade.php | Fresh advanced_editor true vs false; name tinymce vs ckeditor. Upgrade maps CKEditor/FCKeditor names and default, not evidence that all existing editor preferences are reset. |
 | Trackback/pingback/ping | config-install.php | Fresh defaults false vs true; do not infer all upgraded sites reset. |
 | Media | system/classes/Media/MediaLibrary.php; config-install.php | WebP added to image extension default; Root/Filemanager Admin/filemanager.admin vs story.edit/story.submit restricted to image library; browse-only, demo and disabled settings; upload limit MB, overwrite and excluded directories. Public root containment. Document actual permission checks rather than relying on group labels alone. |
@@ -30,6 +30,9 @@ Distinct regex-detected name/id values: English config 450→450, Japanese 449�
 - Development: changed plugin.class, config.class, URL/validator/resource, cache, structured data, authentication, XML/RPC and theme classes; source-level API and example review pending. CTL guide remains scoped to 2.2.2 until checked.
 - Reference: SQL fresh schema and migrations, likes index, code/schema separation. Language validation tool and translation changes (22 Core paths).
 - Third-party dependencies: removed 532 editor paths, 1338 filemanager paths, 412 system/vendor paths and 14 public_html/vendor paths. Do not infer exact security coverage from counts.
+
+## Follow-up — English contextual help
+The release builder corrects four fresh-install defaults in English config.html, adds desc_profile_visibility, and restores desc_ping_google as a deprecated help anchor in English xmlsitemap.html. All existing anchors and other legacy bytes are retained, including Japanese. A separate versioned configuration delta guide is built from Markdown. Full canonical configuration reconciliation and runtime help navigation remain pending.
 
 ## Acceptance
 This is a complete path/blob inventory plus targeted source-content audit, not exhaustive review of all 284 modified files. Update release supplement now; next integrate canonical navigation/search and reconcile configuration help against actual admin links; verify individual plugin changes and runtime matrix. No Core changes, no Pages publication, no new runtime tests. RC1 rebase and review required.
