@@ -2,7 +2,7 @@
 
 ## Overview
 
-Geeklog uses template files to separate the presentation of a page from its PHP application logic. Themes define the site's layout and styling, while plugins can supply their own template files. The recovered Wiki describes a caching template library, multiple template search locations, variables, blocks and rendering logic.
+Geeklog uses template files to separate the presentation of a page from its PHP application logic. Themes define the site's layout and styling, while plugins can supply their own template files. The template system includes caching, multiple template search locations, variables, blocks and rendering logic.
 
 For a source-scoped API and historical feature inventory, see the [Caching Template Library developer reference](../caching-template-library/index.html). The reference separates verified Geeklog 2.2.2 class signatures from historical constructs awaiting execution tests.
 
@@ -15,11 +15,11 @@ For a source-scoped API and historical feature inventory, see the [Caching Templ
 5. Test plugin pages and views, not only the homepage.
 6. Back up modifications before changing a theme or upgrading.
 
-The legacy Wiki discusses template names such as `header.thtml`, `footer.thtml`, `blockheader.thtml`, `blockfooter.thtml` and story-body templates. **Check that these paths and names exist in your target theme**; do not assume an old theme directory structure is still current.
+Historical template names include `header.thtml`, `footer.thtml`, `blockheader.thtml`, `blockfooter.thtml` and story-body templates. **Check that these paths and names exist in your target theme**; do not assume an old theme directory structure is still current.
 
 ## Template variables, blocks and lookup paths
 
-Templates can use variables supplied by the application. The Wiki also documents template blocks and searching multiple template locations, intended to let a site override selected files without replacing every theme template.
+Templates can use variables supplied by the application. Template blocks and multiple template search locations allow selected overrides without replacing every theme template.
 
 Verify precedence rules, default variable availability, caching and supported markup against the installed template engine before relying on these features in a new theme.
 
