@@ -98,7 +98,7 @@ The source also recognizes advanced expression forms including `{!!if ... !!}`, 
 
 These expressions are converted into executable PHP. Restrict their use to trusted template files and reviewed application code. They must never be presented as a safe scripting interface for general site visitors, unrestricted editors or a hosted template builder.
 
-The historical Wiki discusses embedding PHP in templates. This is a security-sensitive capability, not a recommendation to mix business logic into presentational code.
+Embedding PHP in templates is a legacy capability. This is a security-sensitive capability, not a recommendation to mix business logic into presentational code.
 
 ## Language strings and default variables
 
