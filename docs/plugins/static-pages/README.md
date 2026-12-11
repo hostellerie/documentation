@@ -116,3 +116,10 @@ When troubleshooting a site failure, follow the [administration troubleshooting 
 5. Inspect the cloned page anonymously, then remove the disposable copy.
 
 **Tagged source:** [Static Pages administrator](https://github.com/Geeklog-Core/geeklog/blob/v2.2.2/public_html/admin/plugins/staticpages/index.php) checks `staticpages.edit` to enter, `staticpages.delete` for deletion controls, and `staticpages.PHP` plus the plugin setting before offering PHP-related options. It supports preview, edit and clone branches. Exact UI labels and template presentation require staging verification.
+
+
+## Geeklog 2.2.3 Beta 2 — navigation and editing
+
+Previous and next page links require a published, non-template target readable by the current user. Test links as an anonymous visitor and as a registered user, including inaccessible targets. The candidate uses rel=prev/next and permission-filtered navigation variables. Structured data uses the page title when available and UTC ISO 8601 timestamps. Form recovery distinguishes submitted from stored content; new-page hit/date display settings follow plugin defaults. Verify these behaviors on staging before deployment.
+
+Source-reviewed for candidate 81f7032. Final RC1 acceptance remains pending.
