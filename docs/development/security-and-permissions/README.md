@@ -34,3 +34,12 @@ CSRF defenses are separate from authentication, authorization and output escapin
 - Verify that personally identifiable data is not accidentally exposed by cache entries or debug logging.
 
 **Source scope:** Geeklog v2.2.2; verify behavioral assumptions before deploying code to later releases.
+
+
+## Geeklog 2.2.3 Beta 2 — source-reviewed changes
+
+Profile visibility restricts public profile rendering, not all user data endpoints. Check existing login policies and effective user.edit rights. Static Pages navigation filters out drafts, templates and unreadable targets. XML Sitemap IndexNow notifications distinguish newly public and previously public URLs from private content.
+
+Url::cleanUrl applies HTML escaping; it does not validate destination schemes or authorize redirects. Url::getCurrentURL handles missing Host using configured site authority or server information, but its result is not inherently trusted. Validate allowed destinations and escape for the specific output context. Test HTTPS, default ports, reverse proxies and subdirectory deployments separately.
+
+These notes are source-reviewed for candidate 81f7032; runtime validation and full API parity remain pending.
