@@ -187,6 +187,50 @@ def integrate_canonical(web, embedded):
     print("PASS: 31 indexed guides, 388 contextual identifiers in canonical reference; historical scope retained")
     return supplement
 
+def audit_release_defaults(out, embedded):
+    """Check the reviewed changes independently of the historical 2.2.2 audit."""
+    class TableCells(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.cells = []
+            self.active = False
+        def handle_starttag(self, tag, attrs):
+            if tag == "td":
+                self.cells.append([])
+                self.active = True
+        def handle_endtag(self, tag):
+            if tag == "td":
+                self.active = False
+        def handle_data(self, data):
+            if self.active:
+                self.cells[-1].append(data)
+    source = (ROOT / "docs/configuration/README.md").read_text(encoding="utf-8")
+    html = (embedded / "public_html/docs/english/config.html").read_text(encoding="utf-8")
+    expected = {
+        "advanced_editor": ("true", "true"),
+        "advanced_editor_name": ("tinymce", "TinyMCE"),
+        "trackback_enabled": ("false", "false"),
+        "pingback_enabled": ("false", "false"),
+        "ping_enabled": ("false", "false"),
+        "filemanager_images_ext": ("'jpg', 'jpeg', 'gif', 'png', 'webp', 'svg'", "'jpg', 'jpeg', 'gif', 'png', 'webp', 'svg'"),
+        "profile_visibility": ("0", "0 (Public)"),
+    }
+    records = []
+    for key, (md_default, html_default) in expected.items():
+        anchor = "desc_" + key
+        pattern = r'<a id="' + anchor + r'" name="' + anchor + r'"></a>\s*### [^\n]+\s*\*\*Verified fresh-install default \(Geeklog 2\.2\.3 Beta 2\):\*\* `([^`]+)`'
+        match = re.search(pattern, source)
+        assert match and match[1] == md_default, key
+        rows = [row for row in re.findall(r'<tr\b[^>]*>.*?</tr>', html, re.I | re.S) if re.search(r'(?:name|id)="' + anchor + r'"', row)]
+        assert len(rows) == 1, key
+        cells = TableCells()
+        cells.feed(rows[0])
+        actual = re.sub(r"\s+", " ", " ".join(cells.cells[1])).strip()
+        assert actual == html_default, (key, actual, html_default)
+        records.append({"setting": key, "markdown": md_default, "embedded": actual})
+    (out / "configuration-delta-audit.json").write_text(json.dumps({"scope": "Seven reviewed candidate defaults; not full runtime parity", "items": records}, indent=2) + "\n", encoding="utf-8")
+    print("PASS: seven reviewed fresh-install defaults agree with release reference")
+
 def main():
     core = Path(sys.argv[1]).resolve()
     assert git(core, "rev-parse", "HEAD") == BASELINE
@@ -209,6 +253,7 @@ def main():
     render(embedded / "public_html/docs/english/release-2.2.3")
     revised = revise_english_help(embedded)
     supplement = integrate_canonical(web, embedded)
+    audit_release_defaults(out, embedded)
     for rel, sha in original.items():
         if rel in revised:
             assert revised[rel]['before'] == sha and revised[rel]['after'] == digest(embedded / rel), rel
