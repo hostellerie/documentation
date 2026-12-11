@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BASELINE = "81f7032e98083fe5dd4ea6a95911f3112e1499f9"
 SOURCE = ROOT / "docs/releases/2.2.3"
 PAGES = {"README": "index", "installation": "installation", "publishing": "publishing",
-         "administration": "administration", "plugins": "plugins"}
+         "administration": "administration", "plugins": "plugins", "configuration": "configuration"}
 CSS = "body{font:17px/1.65 system-ui,sans-serif;max-width:850px;margin:auto;padding:24px}a{color:#1763a5}nav{border-bottom:1px solid #ccc;padding:12px 0}code{overflow-wrap:anywhere}footer{border-top:1px solid #ccc;margin-top:2rem}"
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
