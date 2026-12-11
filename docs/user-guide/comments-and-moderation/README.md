@@ -111,3 +111,12 @@ Plugins may integrate moderation and comments through Core dispatchers, but old 
 4. Approve or reject through the available form and record the resulting notification or redirect.
 5. Check the public article as a visitor. If the article remains invisible, review its publication date and permissions rather than approving it again.
 6. Finally, inspect the draft queue only if `listdraftstories` is enabled and you have `story.edit`.
+
+
+## Geeklog 2.2.3 Beta 2 — comment acceptance checks
+
+Test preview, submission, queued-comment moderation and editing with ordinary and authorized moderator accounts. Test English and enabled site languages, including apostrophes in translated labels and submitted content. A French moderation-label mitigation is included in Beta 2, not a general solution for all translated actions or legacy encodings. Never bypass authorization or CSRF validation to complete a submission.
+
+Trackback, pingback and ping default to disabled on new installations. Review existing site settings separately.
+
+Source-reviewed for candidate 81f7032. Final RC1 acceptance remains pending.
