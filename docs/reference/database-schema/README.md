@@ -42,3 +42,12 @@ A shared column name does not establish an enforced foreign-key relationship. Us
 ## Upgrades and compatibility
 
 A fresh-install schema and the schema of an upgraded site can differ. The database engine, plugin versions and migration path determine which updates must be applied. Never replace a live database schema with installer SQL or use an older Wiki schema as a migration script. See [Maintenance and upgrades](../../administration/maintenance/index.html) and [Backup and recovery](../../administration/backup-and-recovery/index.html) before making changes.
+
+
+## Geeklog 2.2.3 Beta 2 migration
+
+The target database version is 2.2.3 while the candidate code version is 2.2.3b2. The MySQL and PostgreSQL migration adds an index starting with created on the likes table when a suitable index is absent. MySQL checks BTREE; PostgreSQL checks a valid nonpartial B-tree index. Verify the migration on a restored staging database; do not blindly create duplicate indexes.
+
+Spam-X legacy MySQL migration checks the composite primary key and rejects potentially lossy value narrowing. Review plugin migration separately from Core schema version.
+
+These notes are source-reviewed for candidate 81f7032; runtime validation and full API parity remain pending.
