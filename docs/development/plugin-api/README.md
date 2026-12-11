@@ -44,7 +44,7 @@ This confirms that **Core references these callback names** in 2.2.2. It does **
 
 ## Files and organization
 
-Historically, plugin files reside under `plugins/<pluginname>/`, including `functions.inc`. The auto-install integration described in the old Wiki uses `autoinstall.php` in the same plugin directory. Review the plugin skeleton actually distributed with your Geeklog release before creating files.
+Historically, plugin files reside under `plugins/<pluginname>/`, including `functions.inc`. The historical auto-install integration uses `autoinstall.php` in the same plugin directory. Review the plugin skeleton actually distributed with your Geeklog release before creating files.
 
 ## Installation metadata and permissions
 
@@ -61,7 +61,7 @@ The recovered `Plugin_Autoinstall` article describes installation metadata for p
 
 ## Moderation, comments, search and templates
 
-The Wiki describes callback families for submitted content, comments, search, and statistics. Implement only callbacks used by your chosen release. Check that each operation enforces permissions at the server, not only through hidden interface elements.
+Core plugin callbacks cover submitted content, comments, search, and statistics; inspect the dispatcher for the target release. Implement only callbacks used by your chosen release. Check that each operation enforces permissions at the server, not only through hidden interface elements.
 
 See the future dedicated guides for plugin installation, moderation and comment integration. They should reuse this page rather than duplicating API lists.
 
