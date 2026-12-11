@@ -323,6 +323,18 @@ def remove_retired_wiki_links(web, embedded, original, revised):
                 entry = revised.setdefault(rel, {"before": original[rel], "added_anchors": []})
                 entry["after"] = digest(path)
                 entry["retired_wiki_links"] = len(changes)
+    # Validate replacement destinations after rewriting, including offline mirrors.
+    for item in report:
+        root = web if item["edition"] == "online" else embedded
+        page = root / item["path"]
+        for change in item["links"]:
+            if change["new"] is not None:
+                dest = (page.parent / change["new"]).resolve()
+                assert dest.is_relative_to(root.resolve()) and dest.is_file(), (page, change)
+    # Prevent retired links from re-entering maintained Markdown sources.
+    for source in (ROOT / "docs").rglob("*.md"):
+        content = source.read_text(encoding="utf-8")
+        assert not re.search(r'(?i)(?:https?:)?//(?:wiki\.geeklog\.net|(?:www\.)?geeklog\.net/wiki(?:/|\b))', content), source
     # Test actual rendered HTML links, not historical citations in prose.
     for root in (web, embedded):
         for path in root.rglob("*.html"):
