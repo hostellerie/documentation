@@ -39,3 +39,14 @@ Status: proposed acceptance procedure, not executed. Beta 2 source baseline 81f7
 - [ ] Record final evidence and decisions in private project tracking, without secrets or personal data.
 
 No test is marked passed until actual evidence exists. Existing Beta 2 Core acceptance does not substitute for documentation acceptance on RC1.
+
+## Preliminary Chromebook artifact inspection (Beta 2)
+
+Use a fresh working directory. Download and extract the outer embedded-preview artifact from the successful workflow corresponding to the documentation revision under review. It must contain the inner ZIP, manifest.json and SHA256SUMS. Obtain the verifier from that same revision. The verifier currently pins Beta 2 Core 81f7032; adapt the pin only after the exact RC1 candidate is selected.
+
+```sh
+python3 tools/verify_223_artifact.py ~/Downloads/geeklog-2.2.3-embedded-preview --extract ~/geeklog-docs-validation/preview-223
+python3 -m http.server 8093 --bind 127.0.0.1 --directory ~/geeklog-docs-validation/preview-223/public_html
+```
+
+Open http://127.0.0.1:8093/docs/english/reference-2.2.3/index.html and test catalogue/search, profile_visibility help and deprecated ping_google anchor. Stop the server with Ctrl+C. Do not use the historical staging-222 overlay tool for 2.2.3. This preliminary procedure does not install Geeklog, exercise authenticated contextual help, or establish RC1 acceptance. Do not extract into an existing site directory.
