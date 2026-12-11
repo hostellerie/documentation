@@ -43,3 +43,19 @@ After enabling sitemap generation, check whether the expected sitemap file can b
 The release also includes plugin-specific help. The Core documents for Calendar, Links, Polls, Spam-X, Static Pages and XMLSitemap are in `public_html/docs/english/`; the reCAPTCHA reference is under `public_html/admin/plugins/recaptcha/docs/english/config.html`.
 
 For the exact options, inspect the plugin version installed on your site and the matching source. The Geeklog 2.2.2 release contains [Calendar](https://github.com/Geeklog-Core/geeklog/tree/v2.2.2/plugins/calendar), [Links](https://github.com/Geeklog-Core/geeklog/tree/v2.2.2/plugins/links), [Polls](https://github.com/Geeklog-Core/geeklog/tree/v2.2.2/plugins/polls), [Spam-X](https://github.com/Geeklog-Core/geeklog/tree/v2.2.2/plugins/spamx), [Static Pages](https://github.com/Geeklog-Core/geeklog/tree/v2.2.2/plugins/staticpages) and [XMLSitemap](https://github.com/Geeklog-Core/geeklog/tree/v2.2.2/plugins/xmlsitemap).
+
+
+## Geeklog 2.2.3 Beta 2 — source-reviewed changes
+
+| Plugin | Candidate version | Changes and checks |
+| --- | --- | --- |
+| Calendar | 1.1.9 | Language updates; verify event workflows in staging. |
+| Links | 2.1.8 | Restore submitted title, URL and description after validation errors. |
+| Polls | 2.2.1 | Improved input validation and recovery of submitted forms; comment pagination compatibility. |
+| Spam-X | 1.3.6 | Safer legacy MySQL migrations; reject overlong or duplicate values rather than silently truncate. |
+| Static Pages | 1.7.3 | Permission-aware previous/next navigation, UTC structured-data timestamps and improved form handling. |
+| XML Sitemap | 2.0.4 | Removed Google sitemap ping; IndexNow notifications are restricted to newly or formerly public URLs. |
+| reCAPTCHA | 1.2.4 | Preserve existing settings during legacy migration. |
+
+These findings concern candidate 81f7032 and require runtime acceptance. The preceding 2.2.2 instructions retain their historical scope. Do not infer full compatibility or automatic upgrade of independently distributed plugins.
+
