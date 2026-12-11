@@ -232,8 +232,33 @@ def audit_release_defaults(out, embedded):
         actual = re.sub(r"\s+", " ", " ".join(cells.cells[1])).strip()
         assert actual == html_default, (key, actual, html_default)
         records.append({"setting": key, "markdown": md_default, "embedded": actual})
-    (out / "configuration-delta-audit.json").write_text(json.dumps({"scope": "Seven reviewed candidate defaults; not full runtime parity", "items": records}, indent=2) + "\n", encoding="utf-8")
-    print("PASS: seven reviewed fresh-install defaults agree with release reference")
+    from html import unescape
+    # Compare all remaining documented historical defaults, not runtime values.
+    # The reviewed seven rows above use explicit version-specific normalization.
+    all_rows = {}
+    for row in re.findall(r'<tr\b[^>]*>.*?</tr>', html, re.I | re.S):
+        m = re.search(r'(?:name|id)="desc_([^"]+)"', row)
+        if not m:
+            continue
+        cells = TableCells()
+        cells.feed(row)
+        if len(cells.cells) >= 3:
+            assert m[1] not in all_rows, m[1]
+            all_rows[m[1]] = re.sub(r"\s+", " ", " ".join(cells.cells[1])).strip()
+    assert len(all_rows) == 388
+    historical = []
+    for key, value in all_rows.items():
+        if key in expected:
+            continue
+        pattern = r'<a id="desc_' + re.escape(key) + r'" name="desc_' + re.escape(key) + r'"></a>\s*### [^\n]+\s*\*\*Documented default \(Geeklog 2\.2\.2\):\*\* `([^`]+)`'
+        m = re.search(pattern, source)
+        assert m, key
+        actual = unescape(m[1])
+        assert actual == (value or "(empty)"), (key, actual, value)
+        historical.append({"setting": key, "documented_default": actual})
+    assert len(historical) == 381
+    (out / "configuration-delta-audit.json").write_text(json.dumps({"scope": "388 documented defaults: seven candidate changes and 381 historical transcriptions; not runtime parity", "items": records, "historical": historical}, indent=2) + "\n", encoding="utf-8")
+    print("PASS: 388 documented defaults agree with release reference (7 changed, 381 historical)")
 
 def main():
     core = Path(sys.argv[1]).resolve()
