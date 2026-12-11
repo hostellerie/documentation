@@ -1,4 +1,6 @@
-# Geeklog 2.2.2 configuration reference
+# Geeklog configuration reference — 2.2.3 Beta 2 review
+
+> Version scope: the historical 2.2.2 reference remains the baseline. Explicitly revised entries below apply to the pinned 2.2.3 Beta 2 candidate (81f7032). Unreviewed defaults and descriptions retain their 2.2.2 labels; do not infer full 2.2.3 parity.
 
 ## Configuration panel
 
@@ -29,7 +31,7 @@ The `site_name` option represents the displayed website name.
 
 ## Complete reference
 
-Use the original `docs/english/config.html` distributed with Geeklog 2.2.2. The online samples are **not** a substitute for the full configuration documentation.
+Use the original `docs/english/config.html` distributed with Geeklog 2.2.2. This reference preserves historical help anchors and contains targeted 2.2.3 revisions; full semantic and runtime validation remains pending.
 
 ## Site settings — Geeklog 2.2.2
 
@@ -54,7 +56,7 @@ The site's slogan; Geeklog adds it to the HTML page title in the configuration d
 ### `path_site_logo`
 
 **Documented default (Geeklog 2.2.2):** `'' (empty)`
-Absolute path to the image file used for publisher structured data, regardless of the selected theme unless a theme overrides it. The bundled reference gives a theme image path as an example.
+For 2.2.3 Beta 2, use an existing image path relative to the public HTML directory. The resolver prefers the configured image, then `/images/logo.png`, a theme-specific logo and current/default theme assets. Arbitrary external URLs are not supported.
 
 <a id="desc_site_disabled_msg" name="desc_site_disabled_msg"></a>
 
@@ -521,6 +523,14 @@ Require login to view site statistics when `1`.
 **Documented default (Geeklog 2.2.2):** `0`
 Require login to view another user's profile when `1`.
 
+<a id="desc_profile_visibility" name="desc_profile_visibility"></a>
+
+### `profile_visibility`
+
+**Verified fresh-install default (Geeklog 2.2.3 Beta 2):** `0`
+
+Public (0), Registered Users (1), or Owner and Administrators (2). Existing login restrictions take precedence; administrators require `user.edit`. Upgrades add this setting only if absent. The policy protects profile rendering, not every endpoint exposing user data.
+
 <a id="desc_emailuserloginrequired" name="desc_emailuserloginrequired"></a>
 
 ### `emailuserloginrequired`
@@ -726,15 +736,15 @@ When set to `1`, displays both **Preview** and **Submit** buttons on the submiss
 
 ### `advanced_editor`
 
-**Documented default (Geeklog 2.2.2):** `false`
-Enables a rich-text/WYSIWYG editor for supported article, comment and Static Pages forms. Geeklog 2.2.2 shipped with CKEditor.
+**Verified fresh-install default (Geeklog 2.2.3 Beta 2):** `true`
+Enables TinyMCE for supported rich-text forms. Fresh installations enable it; verify existing preferences after an upgrade. The classic editor remains available.
 
 <a id="desc_advanced_editor_name" name="desc_advanced_editor_name"></a>
 
 ### `advanced_editor_name`
 
-**Documented default (Geeklog 2.2.2):** `CKEditor`
-Name of the selected rich-text editor; the 2.2.2 reference lists CKEditor as the default.
+**Verified fresh-install default (Geeklog 2.2.3 Beta 2):** `tinymce`
+TinyMCE is self-hosted. The native installer maps CKEditor and FCKeditor selections to `tinymce`. Existing content remains subject to server-side HTML filtering.
 
 <a id="desc_wikitext_editor" name="desc_wikitext_editor"></a>
 
@@ -1964,8 +1974,8 @@ Maximum upload size checked by the HTML5 client and PHP connector, in MiB; bundl
 
 ### `filemanager_images_ext`
 
-**Documented default (Geeklog 2.2.2):** `'jpg', 'jpeg', 'gif', 'png', 'svg'`
-Allowed image filename extensions in the file manager; the 2.2.2 reference lists `jpg`, `jpeg`, `gif`, `png` and `svg`. Extension checks alone are not sufficient file-content validation.
+**Verified fresh-install default (Geeklog 2.2.3 Beta 2):** `'jpg', 'jpeg', 'gif', 'png', 'webp', 'svg'`
+Allowed image filename extensions include WebP. Extension checks alone do not establish safe file content.
 
 <a id="filemanager_videos" name="filemanager_videos"></a>
 
@@ -2440,8 +2450,8 @@ Number of article introductions after which the Article Topic List block locatio
 
 ### `trackback_enabled`
 
-**Documented default (Geeklog 2.2.2):** `true`
-Controls **both sending and receiving trackback comments**. The tagged 2.2.2 reference contains a typo, saying both "enable" and "disable" use `true`; the documented default is `true`. Verify the actual runtime behavior and external exposure before changing this historic feature. The contradictory wording must not be copied as configuration advice.
+**Verified fresh-install default (Geeklog 2.2.3 Beta 2):** `false`
+Controls sending and receiving trackbacks. Disabled by default on fresh 2.2.3 installations; review existing settings separately.
 
 <a id="desc_trackback_code" name="desc_trackback_code"></a>
 
@@ -2477,8 +2487,8 @@ Handling repeated trackbacks/pingbacks from a source: `0` keep the first, `1` re
 
 ### `pingback_enabled`
 
-**Documented default (Geeklog 2.2.2):** `true`
-Enables or disables sending and receiving pingbacks; the original description contains an apparent boolean typo.
+**Verified fresh-install default (Geeklog 2.2.3 Beta 2):** `false`
+Controls sending and receiving pingbacks. Disabled by default on fresh 2.2.3 installations; review existing settings separately.
 
 <a id="desc_pingback_excerpt" name="desc_pingback_excerpt"></a>
 
@@ -2498,8 +2508,8 @@ Controls processing of pingbacks that point to other pages on the same site; the
 
 ### `ping_enabled`
 
-**Documented default (Geeklog 2.2.2):** `true`
-Enables sending notifications to historical weblog-directory ping services; availability of old external services is not guaranteed.
+**Verified fresh-install default (Geeklog 2.2.3 Beta 2):** `false`
+Controls notifications to historical weblog-directory services. Disabled by default on fresh installations; provider availability is not guaranteed.
 
 ## User registration, identity and profile options — Geeklog 2.2.2
 
@@ -2692,21 +2702,21 @@ Application/client secret for the historical Linkedin login integration. Keep it
 ### `twitter_login`
 
 **Documented default (Geeklog 2.2.2):** `false`
-Enables the historical Twitter OAuth login integration when supported by the specific Geeklog 2.2.2 configuration and an authorized provider application. **Do not assume compatibility with the provider's present-day OAuth APIs**; verify endpoints, callback URL, scopes and the installed login implementation.
+The candidate supports legacy X/Twitter OAuth 1.0a applications only, not OAuth 2.0 with PKCE. Verify current provider requirements before deployment.
 
 <a id="desc_twitter_consumer_key" name="desc_twitter_consumer_key"></a>
 
 ### `twitter_consumer_key`
 
 **Documented default (Geeklog 2.2.2):** `'' (empty)`
-Application/client identifier for the historical Twitter login integration. Configure it through the administrator's secure settings, not in published documentation or debug logs.
+API key for an existing OAuth 1.0a application. Register the callback URL using the site's configured URL followed by `/users.php?oauth_login=twitter`.
 
 <a id="desc_twitter_consumer_secret" name="desc_twitter_consumer_secret"></a>
 
 ### `twitter_consumer_secret`
 
 **Documented default (Geeklog 2.2.2):** `'' (empty)`
-Application/client secret for the historical Twitter login integration. Keep it private and rotate if exposed; do not include actual secrets in examples or commits.
+API key secret for an existing OAuth 1.0a application. Do not use OAuth 2.0 credentials. Keep secrets private.
 
 <a id="desc_microsoft_login" name="desc_microsoft_login"></a>
 
