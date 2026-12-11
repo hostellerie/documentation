@@ -23,6 +23,7 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements-docs.txt
       - run: python tools/build_release_223.py core-source
+      - run: python tools/verify_223_artifact.py dist/release-2.2.3 --extract /tmp/geeklog-docs-223-qa
       - uses: actions/upload-artifact@v4
         with:
           name: geeklog-2.2.3-online-preview
